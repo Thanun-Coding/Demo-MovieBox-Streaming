@@ -69,7 +69,6 @@
     subMenuList: document.getElementById('sub-menu-list'),
     qualMenuList: document.getElementById('qual-menu-list'),
     btnSubReset: document.getElementById('btn-sub-reset'),
-    subPreviewSample: document.getElementById('sub-preview-sample'),
     rngSubPos: document.getElementById('rng-sub-pos'),
     valPosPct: document.getElementById('val-pos-pct'),
     rngSubSize: document.getElementById('rng-sub-size'),
@@ -137,10 +136,14 @@
   let seekAccum = 0;
   let isSeeking = false;
 
+  let currentSettingsView = 'main';
+
   function showSettingsView(viewName = 'main') {
+    currentSettingsView = viewName;
     for (const v of els.popSettings.querySelectorAll('.set-view')) {
       v.hidden = v.id !== `view-${viewName}`;
     }
+    renderActiveSubtitleCue();
   }
 
   function closeAllPopovers() {
@@ -203,11 +206,12 @@
 
   function resolveFontStack(key) {
     switch (key) {
-      case 'sans': return '"Segoe UI", Inter, Roboto, Arial, sans-serif';
-      case 'serif': return 'Georgia, "Times New Roman", serif';
+      case 'cinema': return '"Trebuchet MS", "Gill Sans", Helvetica, Arial, sans-serif';
+      case 'bold': return '"Bahnschrift", "Arial Black", Impact, sans-serif';
+      case 'serif': return 'Georgia, "Palatino Linotype", "Times New Roman", serif';
       case 'mono': return '"Cascadia Code", Consolas, "Courier New", monospace';
-      case 'rounded': return '"Segoe UI Rounded", "Nunito", "Comic Sans MS", sans-serif';
-      default: return '"Khmer OS Siemreap", "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      case 'casual': return '"Segoe Print", "Comic Sans MS", cursive, sans-serif';
+      default: return '"Segoe UI", Inter, Roboto, "Khmer OS Siemreap", "Noto Sans Khmer", sans-serif';
     }
   }
 
@@ -231,17 +235,21 @@
   }
 
   function renderActiveSubtitleCue() {
-    if (activeSubIndex < 0 || !parsedCues.length) {
+    const isCustomizing = !els.popSettings.hidden && currentSettingsView === 'customize';
+    let text = '';
+    if (activeSubIndex >= 0 && parsedCues.length) {
+      const t = (els.video.currentTime || 0) - (Number(subStyle.delaySec) || 0);
+      const active = parsedCues.filter((c) => t >= c.start && t <= c.end);
+      if (active.length) text = active.map((c) => c.text).join('\n');
+    }
+    // Live on-video preview when user is adjusting Customize Subtitles during a quiet moment!
+    if (!text && isCustomizing) {
+      text = 'The quick brown fox jumps over the lazy dog.';
+    }
+    if (!text) {
       els.subLayer.innerHTML = '';
       return;
     }
-    const t = (els.video.currentTime || 0) - (Number(subStyle.delaySec) || 0);
-    const active = parsedCues.filter((c) => t >= c.start && t <= c.end);
-    if (!active.length) {
-      els.subLayer.innerHTML = '';
-      return;
-    }
-    const text = active.map((c) => c.text).join('\n');
     const box = document.createElement('div');
     box.className = 'sub-cue-box';
     applyCueStyleToEl(box, 1);
@@ -276,8 +284,6 @@
     const d = Number(subStyle.delaySec || 0);
     els.custDelayVal.textContent = `${d > 0 ? '+' : ''}${d.toFixed(1)}s`;
     els.valCustomize.textContent = `${sz}%`;
-
-    if (els.subPreviewSample) applyCueStyleToEl(els.subPreviewSample, 0.72);
     renderActiveSubtitleCue();
   }
 

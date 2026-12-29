@@ -209,14 +209,11 @@
                       <div class="pop-list scroll-list" id="sub-menu-list"></div>
                     </div>
 
-                    <!-- Panel 3: Full YouTube-Style Subtitle Customizer -->
+                    <!-- Panel 3: Full YouTube-Style Subtitle Customizer (Live Preview Directly on Video) -->
                     <div class="set-view" id="view-customize" hidden>
                       <div class="set-back-row">
                         <button type="button" class="set-back" data-goto="main">‹ Customize Subtitles</button>
                         <button type="button" class="set-reset" id="btn-sub-reset">Reset</button>
-                      </div>
-                      <div class="sub-preview-stage">
-                        <span class="sub-preview-sample" id="sub-preview-sample">Sample · សួស្តី Subtitle</span>
                       </div>
                       <div class="cust-body scroll-list">
                         <div class="cust-group">
@@ -231,12 +228,13 @@
 
                         <div class="cust-group">
                           <div class="cust-label"><span>Font Family</span></div>
-                          <div class="cust-seg" id="cust-font">
-                            <button type="button" class="c-pill" data-v="default">Khmer</button>
-                            <button type="button" class="c-pill" data-v="sans">Sans</button>
-                            <button type="button" class="c-pill" data-v="serif">Serif</button>
-                            <button type="button" class="c-pill" data-v="mono">Mono</button>
-                            <button type="button" class="c-pill" data-v="rounded">Round</button>
+                          <div class="cust-grid-3" id="cust-font">
+                            <button type="button" class="c-pill" data-v="default" style="font-family:'Segoe UI',Roboto,sans-serif">Modern</button>
+                            <button type="button" class="c-pill" data-v="cinema" style="font-family:'Trebuchet MS',Helvetica,sans-serif">Cinema</button>
+                            <button type="button" class="c-pill" data-v="bold" style="font-family:'Bahnschrift','Arial Black',sans-serif;letter-spacing:0.03em">Bold</button>
+                            <button type="button" class="c-pill" data-v="serif" style="font-family:Georgia,serif">Serif</button>
+                            <button type="button" class="c-pill" data-v="mono" style="font-family:Consolas,monospace">Mono</button>
+                            <button type="button" class="c-pill" data-v="casual" style="font-family:'Segoe Print','Comic Sans MS',cursive">Casual</button>
                           </div>
                         </div>
 
@@ -275,18 +273,18 @@
 
                         <div class="cust-group">
                           <div class="cust-label"><span>Character Edge Style</span></div>
-                          <div class="cust-seg" id="cust-edge">
+                          <div class="cust-grid-3" id="cust-edge">
                             <button type="button" class="c-pill" data-v="none">None</button>
                             <button type="button" class="c-pill" data-v="shadow">Shadow</button>
-                            <button type="button" class="c-pill" data-v="raised">Raised</button>
-                            <button type="button" class="c-pill" data-v="depressed">Depress</button>
                             <button type="button" class="c-pill" data-v="outline">Outline</button>
+                            <button type="button" class="c-pill" data-v="raised">Raised</button>
+                            <button type="button" class="c-pill" data-v="depressed">Depressed</button>
                           </div>
                         </div>
 
                         <div class="cust-group">
                           <div class="cust-label"><span>Sync Delay</span><span class="delay-val" id="cust-delay-val">0.0s</span></div>
-                          <div class="cust-seg">
+                          <div class="cust-grid-3">
                             <button type="button" class="c-pill" id="btn-delay-minus">-0.5s</button>
                             <button type="button" class="c-pill" id="btn-delay-zero">0.0s</button>
                             <button type="button" class="c-pill" id="btn-delay-plus">+0.5s</button>

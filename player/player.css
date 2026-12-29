@@ -497,31 +497,23 @@ body.sub-large video::cue { font-size: 29px; }
 }
 
 .ctrl-popover.pro-settings {
-  min-width: 288px;
-  padding: 8px;
-}
-
-.sub-preview-stage {
-  padding: 10px 8px;
-  margin-bottom: 8px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-  border: 1px solid var(--border);
-  text-align: center;
-  overflow: hidden;
-}
-.sub-preview-sample {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-weight: 700;
-  line-height: 1.35;
+  min-width: 316px;
+  padding: 10px;
 }
 
 .cust-body.scroll-list {
-  max-height: 270px;
+  max-height: 310px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 2px 6px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.cust-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 
 /* 100% Custom Coral-Amber Range Slider (zero default browser slider styling!) */
@@ -616,17 +608,20 @@ body.sub-large video::cue { font-size: 29px; }
 
 .cust-seg { display: flex; gap: 4px; flex-wrap: wrap; }
 .c-pill {
-  flex: 1;
-  min-width: 42px;
-  height: 26px;
-  padding: 0 7px;
-  border-radius: 7px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.05);
   color: #cbd5e1;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 .c-pill:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .c-pill.active { background: var(--grad); border-color: transparent; color: #fff; }
