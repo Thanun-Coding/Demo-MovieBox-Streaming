@@ -7,7 +7,14 @@
     interceptCardClicks: true,   // Stop MovieBox card redirect & launch Pro Player directly
     defaultQuality: '1080p',     // '2160p' | '1080p' | '720p' | '480p'
     defaultSubtitle: 'km',       // 'km' | 'en' | 'off'
-    subtitleSize: 'medium',      // 'small' | 'medium' | 'large'
+    subtitleSize: 'medium',      // legacy
+    subStyle: {
+      fontSize: 100,             // 75 | 100 | 125 | 150 | 175 (%)
+      color: '#ffffff',          // '#ffffff' | '#ffd54f' | '#38bdf8' | '#34d399' | '#ff6b93'
+      bgOpacity: 75,             // 0 | 40 | 75 | 95 (%)
+      position: 'normal',        // 'low' | 'normal' | 'high'
+      delaySec: 0,               // subtitle sync offset in seconds
+    },
     autoNextEpisode: true,
     adShieldEnabled: true,
     primaryHost: 'https://movieboxwatch.com',

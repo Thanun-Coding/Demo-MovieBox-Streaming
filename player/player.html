@@ -72,6 +72,16 @@
             <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
           </button>
 
+          <!-- 100% Custom Styled Subtitle Overlay Layer -->
+          <div class="custom-sub-layer" id="custom-sub-layer" aria-live="polite"></div>
+
+          <!-- Smooth Volume Scroll HUD -->
+          <div class="vol-hud" id="vol-hud" aria-hidden="true">
+            <span class="vol-hud-icon" id="vol-hud-icon">🔊</span>
+            <div class="vol-hud-bar"><div class="vol-hud-fill" id="vol-hud-fill"></div></div>
+            <span class="vol-hud-pct" id="vol-hud-pct">100%</span>
+          </div>
+
           <!-- Subtle Transparent Buffering Spinner (No dark backdrop, no flicker!) -->
           <div class="mini-buffer-ring" id="mini-buffer-ring" aria-hidden="true"></div>
 
@@ -146,40 +156,125 @@
               </div>
 
               <div class="ctrl-right">
-                <!-- Speed Popover -->
-                <div class="pop-anchor">
-                  <button type="button" class="ctrl-pill" id="btn-speed-menu">1x</button>
-                  <div class="ctrl-popover" id="pop-speed" hidden>
-                    <div class="pop-head">Playback Speed</div>
-                    <div class="pop-list" id="speed-list"></div>
-                  </div>
-                </div>
+                <!-- Quick CC Toggle -->
+                <button type="button" class="ctrl-btn cc-btn" id="btn-cc-quick" title="Toggle Subtitles (C)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h2M11 11h6"/></svg>
+                </button>
 
-                <!-- Subtitle Popover (100% Custom) -->
+                <!-- Unified Pro Settings Gear Popover (Captions, Customize, Playback Speed, Quality) -->
                 <div class="pop-anchor">
-                  <button type="button" class="ctrl-pill" id="btn-sub-menu">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h2M11 11h6"/></svg>
-                    <span id="sub-pill-label">CC</span>
+                  <button type="button" class="ctrl-btn gear-btn" id="btn-settings-menu" title="Player Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
                   </button>
-                  <div class="ctrl-popover wide" id="pop-sub" hidden>
-                    <div class="pop-head">
-                      <span>Subtitles</span>
-                      <div class="size-seg" id="sub-size-seg">
-                        <button type="button" class="size-btn" data-size="small">S</button>
-                        <button type="button" class="size-btn active" data-size="medium">M</button>
-                        <button type="button" class="size-btn" data-size="large">L</button>
+
+                  <div class="ctrl-popover pro-settings" id="pop-settings" hidden>
+                    <!-- Panel 1: Main Menu -->
+                    <div class="set-view" id="view-main">
+                      <button type="button" class="set-row" data-goto="captions">
+                        <span class="set-row-l">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h2M11 11h6"/></svg>
+                          <span>Captions</span>
+                        </span>
+                        <span class="set-row-r"><span id="val-captions">Off</span><span class="chev">›</span></span>
+                      </button>
+
+                      <button type="button" class="set-row" data-goto="customize">
+                        <span class="set-row-l">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/></svg>
+                          <span>Customize</span>
+                        </span>
+                        <span class="set-row-r"><span id="val-customize">Style</span><span class="chev">›</span></span>
+                      </button>
+
+                      <button type="button" class="set-row" data-goto="speed">
+                        <span class="set-row-l">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                          <span>Playback</span>
+                        </span>
+                        <span class="set-row-r"><span id="val-speed">Normal</span><span class="chev">›</span></span>
+                      </button>
+
+                      <button type="button" class="set-row" data-goto="quality">
+                        <span class="set-row-l">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                          <span>Quality</span>
+                        </span>
+                        <span class="set-row-r"><span id="val-quality">HD</span><span class="chev">›</span></span>
+                      </button>
+                    </div>
+
+                    <!-- Panel 2: Captions List -->
+                    <div class="set-view" id="view-captions" hidden>
+                      <button type="button" class="set-back" data-goto="main">‹ Captions</button>
+                      <div class="pop-list scroll-list" id="sub-menu-list"></div>
+                    </div>
+
+                    <!-- Panel 3: Customize Subtitles -->
+                    <div class="set-view" id="view-customize" hidden>
+                      <div class="set-back-row">
+                        <button type="button" class="set-back" data-goto="main">‹ Customize Subtitles</button>
+                        <button type="button" class="set-reset" id="btn-sub-reset">Reset</button>
+                      </div>
+                      <div class="cust-body">
+                        <div class="cust-group">
+                          <div class="cust-label">Font Size</div>
+                          <div class="cust-seg" id="cust-size">
+                            <button type="button" class="c-pill" data-v="75">75%</button>
+                            <button type="button" class="c-pill" data-v="100">100%</button>
+                            <button type="button" class="c-pill" data-v="125">125%</button>
+                            <button type="button" class="c-pill" data-v="150">150%</button>
+                            <button type="button" class="c-pill" data-v="175">175%</button>
+                          </div>
+                        </div>
+                        <div class="cust-group">
+                          <div class="cust-label">Text Color</div>
+                          <div class="color-row" id="cust-color">
+                            <button type="button" class="swatch" data-v="#ffffff" style="background:#ffffff" title="White"></button>
+                            <button type="button" class="swatch" data-v="#ffd54f" style="background:#ffd54f" title="Gold Yellow"></button>
+                            <button type="button" class="swatch" data-v="#38bdf8" style="background:#38bdf8" title="Sky Cyan"></button>
+                            <button type="button" class="swatch" data-v="#34d399" style="background:#34d399" title="Emerald"></button>
+                            <button type="button" class="swatch" data-v="#ff6b93" style="background:#ff6b93" title="Coral Pink"></button>
+                          </div>
+                        </div>
+                        <div class="cust-group">
+                          <div class="cust-label">Background Opacity</div>
+                          <div class="cust-seg" id="cust-bg">
+                            <button type="button" class="c-pill" data-v="0">None</button>
+                            <button type="button" class="c-pill" data-v="40">40%</button>
+                            <button type="button" class="c-pill" data-v="75">75%</button>
+                            <button type="button" class="c-pill" data-v="95">Solid</button>
+                          </div>
+                        </div>
+                        <div class="cust-group">
+                          <div class="cust-label">Position</div>
+                          <div class="cust-seg" id="cust-pos">
+                            <button type="button" class="c-pill" data-v="low">Low</button>
+                            <button type="button" class="c-pill" data-v="normal">Normal</button>
+                            <button type="button" class="c-pill" data-v="high">High</button>
+                          </div>
+                        </div>
+                        <div class="cust-group">
+                          <div class="cust-label">Sync Delay <span class="delay-val" id="cust-delay-val">0.0s</span></div>
+                          <div class="cust-seg">
+                            <button type="button" class="c-pill" id="btn-delay-minus">-0.5s</button>
+                            <button type="button" class="c-pill" id="btn-delay-zero">0.0s</button>
+                            <button type="button" class="c-pill" id="btn-delay-plus">+0.5s</button>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div class="pop-list scroll-list" id="sub-menu-list"></div>
-                  </div>
-                </div>
 
-                <!-- Quality Popover (100% Custom) -->
-                <div class="pop-anchor">
-                  <button type="button" class="ctrl-pill accent" id="btn-qual-menu">HD</button>
-                  <div class="ctrl-popover" id="pop-qual" hidden>
-                    <div class="pop-head">Video Quality</div>
-                    <div class="pop-list" id="qual-menu-list"></div>
+                    <!-- Panel 4: Playback Speed -->
+                    <div class="set-view" id="view-speed" hidden>
+                      <button type="button" class="set-back" data-goto="main">‹ Playback Speed</button>
+                      <div class="pop-list scroll-list" id="speed-list"></div>
+                    </div>
+
+                    <!-- Panel 5: Quality -->
+                    <div class="set-view" id="view-quality" hidden>
+                      <button type="button" class="set-back" data-goto="main">‹ Video Quality</button>
+                      <div class="pop-list" id="qual-menu-list"></div>
+                    </div>
                   </div>
                 </div>
 
