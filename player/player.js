@@ -69,10 +69,19 @@
     subMenuList: document.getElementById('sub-menu-list'),
     qualMenuList: document.getElementById('qual-menu-list'),
     btnSubReset: document.getElementById('btn-sub-reset'),
-    custSize: document.getElementById('cust-size'),
+    subPreviewSample: document.getElementById('sub-preview-sample'),
+    rngSubPos: document.getElementById('rng-sub-pos'),
+    valPosPct: document.getElementById('val-pos-pct'),
+    rngSubSize: document.getElementById('rng-sub-size'),
+    valSizePct: document.getElementById('val-size-pct'),
+    custFont: document.getElementById('cust-font'),
     custColor: document.getElementById('cust-color'),
-    custBg: document.getElementById('cust-bg'),
-    custPos: document.getElementById('cust-pos'),
+    rngSubFop: document.getElementById('rng-sub-fop'),
+    valFopPct: document.getElementById('val-fop-pct'),
+    custBgColor: document.getElementById('cust-bg-color'),
+    rngSubBgop: document.getElementById('rng-sub-bgop'),
+    valBgopPct: document.getElementById('val-bgop-pct'),
+    custEdge: document.getElementById('cust-edge'),
     custDelayVal: document.getElementById('cust-delay-val'),
     btnDelayMinus: document.getElementById('btn-delay-minus'),
     btnDelayZero: document.getElementById('btn-delay-zero'),
@@ -106,7 +115,18 @@
   let activeSubIndex = -1;
   let lastEnabledSubIndex = 0;
   let parsedCues = []; // [{ start, end, text }] for 100% custom styled + sync-adjustable subtitle rendering
-  let subStyle = { fontSize: 100, color: '#ffffff', bgOpacity: 75, position: 'normal', delaySec: 0 };
+  const DEFAULT_SUB_STYLE = {
+    fontFamily: 'default',
+    fontSize: 100,
+    color: '#ffffff',
+    fontOpacity: 100,
+    bgColor: '#060912',
+    bgOpacity: 75,
+    edgeStyle: 'shadow',
+    bottomPct: 10,
+    delaySec: 0,
+  };
+  let subStyle = Object.assign({}, DEFAULT_SUB_STYLE);
   let activeTrackBlobUrl = null;
   let pendingResumeSec = 0;
   let lastSavedSec = 0;
@@ -162,12 +182,52 @@
       if (timeIdx === -1) continue;
       const [sRaw, eRaw] = lines[timeIdx].split('-->');
       const start = toSec(sRaw);
-      const end = toSec((eRaw || '').split(/\s+/)[0]);
+      const end = toSec((eRaw || '').trim().split(/\s+/)[0]);
       if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
       const text = lines.slice(timeIdx + 1).join('\n').replace(/<[^>]+>/g, '');
       if (text) cues.push({ start, end, text });
     }
     return cues;
+  }
+
+  function hexToRgba(hex, pct) {
+    const clean = String(hex || '#000000').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+    const n = parseInt(full, 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    const a = Math.max(0, Math.min(1, (Number(pct) || 0) / 100));
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
+  }
+
+  function resolveFontStack(key) {
+    switch (key) {
+      case 'sans': return '"Segoe UI", Inter, Roboto, Arial, sans-serif';
+      case 'serif': return 'Georgia, "Times New Roman", serif';
+      case 'mono': return '"Cascadia Code", Consolas, "Courier New", monospace';
+      case 'rounded': return '"Segoe UI Rounded", "Nunito", "Comic Sans MS", sans-serif';
+      default: return '"Khmer OS Siemreap", "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    }
+  }
+
+  function resolveEdgeShadow(edge) {
+    switch (edge) {
+      case 'none': return 'none';
+      case 'raised': return '0 -1px 0 rgba(255,255,255,0.45), 0 2px 3px rgba(0,0,0,0.95)';
+      case 'depressed': return '0 1px 0 rgba(255,255,255,0.4), 0 -2px 3px rgba(0,0,0,0.95)';
+      case 'outline': return '-1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 0 4px #000';
+      default: return '0 2px 6px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.95)';
+    }
+  }
+
+  function applyCueStyleToEl(el, scale = 1) {
+    const pxSize = Math.round(21 * ((Number(subStyle.fontSize) || 100) / 100) * scale);
+    el.style.fontFamily = resolveFontStack(subStyle.fontFamily);
+    el.style.fontSize = `${pxSize}px`;
+    el.style.color = hexToRgba(subStyle.color || '#ffffff', subStyle.fontOpacity ?? 100);
+    el.style.background = Number(subStyle.bgOpacity) > 0 ? hexToRgba(subStyle.bgColor || '#060912', subStyle.bgOpacity) : 'transparent';
+    el.style.textShadow = resolveEdgeShadow(subStyle.edgeStyle);
   }
 
   function renderActiveSubtitleCue() {
@@ -182,28 +242,42 @@
       return;
     }
     const text = active.map((c) => c.text).join('\n');
-    const pxSize = Math.round(21 * ((Number(subStyle.fontSize) || 100) / 100));
-    const bgAlpha = Math.max(0, Math.min(1, (Number(subStyle.bgOpacity) || 0) / 100));
     const box = document.createElement('div');
     box.className = 'sub-cue-box';
-    box.style.fontSize = `${pxSize}px`;
-    box.style.color = subStyle.color || '#ffffff';
-    box.style.background = bgAlpha > 0 ? `rgba(6, 9, 18, ${bgAlpha})` : 'transparent';
+    applyCueStyleToEl(box, 1);
     box.textContent = text;
     els.subLayer.innerHTML = '';
     els.subLayer.appendChild(box);
   }
 
   function syncSubStyleUI() {
-    els.subLayer.classList.remove('pos-low', 'pos-normal', 'pos-high');
-    els.subLayer.classList.add(`pos-${subStyle.position || 'normal'}`);
-    for (const b of els.custSize.querySelectorAll('.c-pill')) b.classList.toggle('active', Number(b.dataset.v) === Number(subStyle.fontSize));
+    const posPct = Math.max(2, Math.min(85, Number(subStyle.bottomPct ?? 10)));
+    els.subLayer.style.bottom = `${posPct}%`;
+    els.rngSubPos.value = String(posPct);
+    els.valPosPct.textContent = `${posPct}%`;
+
+    const sz = Math.max(50, Math.min(250, Number(subStyle.fontSize || 100)));
+    els.rngSubSize.value = String(sz);
+    els.valSizePct.textContent = `${sz}%`;
+
+    const fop = Math.max(25, Math.min(100, Number(subStyle.fontOpacity ?? 100)));
+    els.rngSubFop.value = String(fop);
+    els.valFopPct.textContent = `${fop}%`;
+
+    const bgop = Math.max(0, Math.min(100, Number(subStyle.bgOpacity ?? 75)));
+    els.rngSubBgop.value = String(bgop);
+    els.valBgopPct.textContent = `${bgop}%`;
+
+    for (const b of els.custFont.querySelectorAll('.c-pill')) b.classList.toggle('active', b.dataset.v === (subStyle.fontFamily || 'default'));
     for (const b of els.custColor.querySelectorAll('.swatch')) b.classList.toggle('active', b.dataset.v.toLowerCase() === String(subStyle.color).toLowerCase());
-    for (const b of els.custBg.querySelectorAll('.c-pill')) b.classList.toggle('active', Number(b.dataset.v) === Number(subStyle.bgOpacity));
-    for (const b of els.custPos.querySelectorAll('.c-pill')) b.classList.toggle('active', b.dataset.v === subStyle.position);
+    for (const b of els.custBgColor.querySelectorAll('.swatch')) b.classList.toggle('active', b.dataset.v.toLowerCase() === String(subStyle.bgColor || '#060912').toLowerCase());
+    for (const b of els.custEdge.querySelectorAll('.c-pill')) b.classList.toggle('active', b.dataset.v === (subStyle.edgeStyle || 'shadow'));
+
     const d = Number(subStyle.delaySec || 0);
     els.custDelayVal.textContent = `${d > 0 ? '+' : ''}${d.toFixed(1)}s`;
-    els.valCustomize.textContent = `${subStyle.fontSize}%`;
+    els.valCustomize.textContent = `${sz}%`;
+
+    if (els.subPreviewSample) applyCueStyleToEl(els.subPreviewSample, 0.72);
     renderActiveSubtitleCue();
   }
 
@@ -795,23 +869,27 @@
     if (!e.target.closest('.pop-anchor')) closeAllPopovers();
   });
 
-  // Subtitle Customizer Wiring
-  for (const b of els.custSize.querySelectorAll('.c-pill')) {
-    b.addEventListener('click', () => updateSubStyle({ fontSize: Number(b.dataset.v) }));
+  // Full YouTube-Style Subtitle Customizer Wiring (Live Sliders + Swatches + Edge Styles)
+  els.rngSubPos.addEventListener('input', () => updateSubStyle({ bottomPct: Number(els.rngSubPos.value) }));
+  els.rngSubSize.addEventListener('input', () => updateSubStyle({ fontSize: Number(els.rngSubSize.value) }));
+  els.rngSubFop.addEventListener('input', () => updateSubStyle({ fontOpacity: Number(els.rngSubFop.value) }));
+  els.rngSubBgop.addEventListener('input', () => updateSubStyle({ bgOpacity: Number(els.rngSubBgop.value) }));
+  for (const b of els.custFont.querySelectorAll('.c-pill')) {
+    b.addEventListener('click', () => updateSubStyle({ fontFamily: b.dataset.v }));
   }
   for (const b of els.custColor.querySelectorAll('.swatch')) {
     b.addEventListener('click', () => updateSubStyle({ color: b.dataset.v }));
   }
-  for (const b of els.custBg.querySelectorAll('.c-pill')) {
-    b.addEventListener('click', () => updateSubStyle({ bgOpacity: Number(b.dataset.v) }));
+  for (const b of els.custBgColor.querySelectorAll('.swatch')) {
+    b.addEventListener('click', () => updateSubStyle({ bgColor: b.dataset.v }));
   }
-  for (const b of els.custPos.querySelectorAll('.c-pill')) {
-    b.addEventListener('click', () => updateSubStyle({ position: b.dataset.v }));
+  for (const b of els.custEdge.querySelectorAll('.c-pill')) {
+    b.addEventListener('click', () => updateSubStyle({ edgeStyle: b.dataset.v }));
   }
   els.btnDelayMinus.addEventListener('click', () => updateSubStyle({ delaySec: Number(((subStyle.delaySec || 0) - 0.5).toFixed(1)) }));
   els.btnDelayZero.addEventListener('click', () => updateSubStyle({ delaySec: 0 }));
   els.btnDelayPlus.addEventListener('click', () => updateSubStyle({ delaySec: Number(((subStyle.delaySec || 0) + 0.5).toFixed(1)) }));
-  els.btnSubReset.addEventListener('click', () => updateSubStyle({ fontSize: 100, color: '#ffffff', bgOpacity: 75, position: 'normal', delaySec: 0 }));
+  els.btnSubReset.addEventListener('click', () => updateSubStyle(Object.assign({}, DEFAULT_SUB_STYLE)));
 
   els.btnPip.addEventListener('click', () => {
     if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
@@ -956,7 +1034,7 @@
 
   async function init() {
     settings = await Store.getSettings();
-    subStyle = Object.assign({ fontSize: 100, color: '#ffffff', bgOpacity: 75, position: 'normal', delaySec: 0 }, settings.subStyle || {});
+    subStyle = Object.assign({}, DEFAULT_SUB_STYLE, settings.subStyle || {});
     syncSubStyleUI();
     renderSpeedMenu();
     syncVolumeUI();

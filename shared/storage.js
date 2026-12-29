@@ -9,11 +9,15 @@
     defaultSubtitle: 'km',       // 'km' | 'en' | 'off'
     subtitleSize: 'medium',      // legacy
     subStyle: {
-      fontSize: 100,             // 75 | 100 | 125 | 150 | 175 (%)
-      color: '#ffffff',          // '#ffffff' | '#ffd54f' | '#38bdf8' | '#34d399' | '#ff6b93'
-      bgOpacity: 75,             // 0 | 40 | 75 | 95 (%)
-      position: 'normal',        // 'low' | 'normal' | 'high'
-      delaySec: 0,               // subtitle sync offset in seconds
+      fontFamily: 'default',     // 'default' | 'sans' | 'serif' | 'mono' | 'rounded'
+      fontSize: 100,             // 50..250 (%)
+      color: '#ffffff',
+      fontOpacity: 100,          // 25..100 (%)
+      bgColor: '#060912',
+      bgOpacity: 75,             // 0..100 (%)
+      edgeStyle: 'shadow',       // 'none' | 'shadow' | 'raised' | 'depressed' | 'outline'
+      bottomPct: 10,             // 2..85 (% from bottom, free slider!)
+      delaySec: 0,
     },
     autoNextEpisode: true,
     adShieldEnabled: true,

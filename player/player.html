@@ -209,52 +209,83 @@
                       <div class="pop-list scroll-list" id="sub-menu-list"></div>
                     </div>
 
-                    <!-- Panel 3: Customize Subtitles -->
+                    <!-- Panel 3: Full YouTube-Style Subtitle Customizer -->
                     <div class="set-view" id="view-customize" hidden>
                       <div class="set-back-row">
                         <button type="button" class="set-back" data-goto="main">‹ Customize Subtitles</button>
                         <button type="button" class="set-reset" id="btn-sub-reset">Reset</button>
                       </div>
-                      <div class="cust-body">
+                      <div class="sub-preview-stage">
+                        <span class="sub-preview-sample" id="sub-preview-sample">Sample · សួស្តី Subtitle</span>
+                      </div>
+                      <div class="cust-body scroll-list">
                         <div class="cust-group">
-                          <div class="cust-label">Font Size</div>
-                          <div class="cust-seg" id="cust-size">
-                            <button type="button" class="c-pill" data-v="75">75%</button>
-                            <button type="button" class="c-pill" data-v="100">100%</button>
-                            <button type="button" class="c-pill" data-v="125">125%</button>
-                            <button type="button" class="c-pill" data-v="150">150%</button>
-                            <button type="button" class="c-pill" data-v="175">175%</button>
+                          <div class="cust-label"><span>Vertical Position</span><span class="delay-val" id="val-pos-pct">10%</span></div>
+                          <input type="range" class="mb-range" id="rng-sub-pos" min="2" max="85" step="1" value="10">
+                        </div>
+
+                        <div class="cust-group">
+                          <div class="cust-label"><span>Font Size</span><span class="delay-val" id="val-size-pct">100%</span></div>
+                          <input type="range" class="mb-range" id="rng-sub-size" min="50" max="250" step="5" value="100">
+                        </div>
+
+                        <div class="cust-group">
+                          <div class="cust-label"><span>Font Family</span></div>
+                          <div class="cust-seg" id="cust-font">
+                            <button type="button" class="c-pill" data-v="default">Khmer</button>
+                            <button type="button" class="c-pill" data-v="sans">Sans</button>
+                            <button type="button" class="c-pill" data-v="serif">Serif</button>
+                            <button type="button" class="c-pill" data-v="mono">Mono</button>
+                            <button type="button" class="c-pill" data-v="rounded">Round</button>
                           </div>
                         </div>
+
                         <div class="cust-group">
-                          <div class="cust-label">Text Color</div>
+                          <div class="cust-label"><span>Font Color</span></div>
                           <div class="color-row" id="cust-color">
                             <button type="button" class="swatch" data-v="#ffffff" style="background:#ffffff" title="White"></button>
-                            <button type="button" class="swatch" data-v="#ffd54f" style="background:#ffd54f" title="Gold Yellow"></button>
-                            <button type="button" class="swatch" data-v="#38bdf8" style="background:#38bdf8" title="Sky Cyan"></button>
-                            <button type="button" class="swatch" data-v="#34d399" style="background:#34d399" title="Emerald"></button>
-                            <button type="button" class="swatch" data-v="#ff6b93" style="background:#ff6b93" title="Coral Pink"></button>
+                            <button type="button" class="swatch" data-v="#ffd54f" style="background:#ffd54f" title="Yellow"></button>
+                            <button type="button" class="swatch" data-v="#38bdf8" style="background:#38bdf8" title="Cyan"></button>
+                            <button type="button" class="swatch" data-v="#34d399" style="background:#34d399" title="Green"></button>
+                            <button type="button" class="swatch" data-v="#ff6b93" style="background:#ff6b93" title="Pink"></button>
+                            <button type="button" class="swatch" data-v="#fb923c" style="background:#fb923c" title="Orange"></button>
+                            <button type="button" class="swatch" data-v="#111827" style="background:#111827" title="Black"></button>
                           </div>
                         </div>
+
                         <div class="cust-group">
-                          <div class="cust-label">Background Opacity</div>
-                          <div class="cust-seg" id="cust-bg">
-                            <button type="button" class="c-pill" data-v="0">None</button>
-                            <button type="button" class="c-pill" data-v="40">40%</button>
-                            <button type="button" class="c-pill" data-v="75">75%</button>
-                            <button type="button" class="c-pill" data-v="95">Solid</button>
+                          <div class="cust-label"><span>Font Opacity</span><span class="delay-val" id="val-fop-pct">100%</span></div>
+                          <input type="range" class="mb-range" id="rng-sub-fop" min="25" max="100" step="5" value="100">
+                        </div>
+
+                        <div class="cust-group">
+                          <div class="cust-label"><span>Background Color</span></div>
+                          <div class="color-row" id="cust-bg-color">
+                            <button type="button" class="swatch" data-v="#060912" style="background:#060912" title="Black"></button>
+                            <button type="button" class="swatch" data-v="#1e293b" style="background:#1e293b" title="Slate"></button>
+                            <button type="button" class="swatch" data-v="#0f172a" style="background:#0f172a" title="Navy"></button>
+                            <button type="button" class="swatch" data-v="#ffffff" style="background:#ffffff" title="White"></button>
                           </div>
                         </div>
+
                         <div class="cust-group">
-                          <div class="cust-label">Position</div>
-                          <div class="cust-seg" id="cust-pos">
-                            <button type="button" class="c-pill" data-v="low">Low</button>
-                            <button type="button" class="c-pill" data-v="normal">Normal</button>
-                            <button type="button" class="c-pill" data-v="high">High</button>
+                          <div class="cust-label"><span>Background Opacity</span><span class="delay-val" id="val-bgop-pct">75%</span></div>
+                          <input type="range" class="mb-range" id="rng-sub-bgop" min="0" max="100" step="5" value="75">
+                        </div>
+
+                        <div class="cust-group">
+                          <div class="cust-label"><span>Character Edge Style</span></div>
+                          <div class="cust-seg" id="cust-edge">
+                            <button type="button" class="c-pill" data-v="none">None</button>
+                            <button type="button" class="c-pill" data-v="shadow">Shadow</button>
+                            <button type="button" class="c-pill" data-v="raised">Raised</button>
+                            <button type="button" class="c-pill" data-v="depressed">Depress</button>
+                            <button type="button" class="c-pill" data-v="outline">Outline</button>
                           </div>
                         </div>
+
                         <div class="cust-group">
-                          <div class="cust-label">Sync Delay <span class="delay-val" id="cust-delay-val">0.0s</span></div>
+                          <div class="cust-label"><span>Sync Delay</span><span class="delay-val" id="cust-delay-val">0.0s</span></div>
                           <div class="cust-seg">
                             <button type="button" class="c-pill" id="btn-delay-minus">-0.5s</button>
                             <button type="button" class="c-pill" id="btn-delay-zero">0.0s</button>
