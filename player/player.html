@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo - MovieBox Streaming</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <div class="ambient-backdrop" id="ambient-backdrop"></div>
+  <div class="ambient-glow glow-coral"></div>
+  <div class="ambient-glow glow-amber"></div>
+  <div class="lights-out-veil" id="lights-out-veil" aria-hidden="true"></div>
+
+  <div class="studio-shell" id="studio-shell">
+    <!-- Top Header Bar with Back to MovieBox -->
+    <header class="studio-header">
+      <div class="brand-area">
+        <button class="mb-btn mb-btn-back" id="btn-back" type="button" title="Back to MovieBox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Back</span>
+        </button>
+        <div class="brand-logo">
+          <img src="../icons/icon48.png" alt="Demo - MovieBox Streaming">
+        </div>
+        <div class="title-stack">
+          <div class="title-row">
+            <h1 id="media-title">Loading MovieBox Studio...</h1>
+            <span class="meta-pill" id="media-badge">--</span>
+          </div>
+          <div class="subtitle-row" id="media-subtitle">Connecting direct MP4 stream...</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="mb-btn mb-btn-ghost" id="btn-prev-ep" type="button" title="Previous Episode (P)" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Prev</span>
+        </button>
+        <button class="mb-btn mb-btn-ghost" id="btn-next-ep" type="button" title="Next Episode (N)" hidden>
+          <span>Next</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="mb-btn mb-btn-ghost" id="btn-bookmark" type="button" title="Save to Watchlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span id="bookmark-label">Save</span>
+        </button>
+        <button class="mb-btn mb-btn-ghost" id="btn-lights-out" type="button" title="Cinema Lights-Out (L)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>Lights</span>
+        </button>
+        <button class="mb-btn mb-btn-ghost" id="btn-reload" type="button" title="Refresh Stream">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="mb-btn mb-btn-primary" id="btn-open-dl" type="button" title="Download Direct MP4 & Subtitles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="studio-main">
+      <section class="theater-column">
+        <!-- 100% Custom Cinema Video Stage (NO default browser controls!) -->
+        <div class="player-stage controls-visible" id="player-stage">
+          <video id="video-player" class="video-el" playsinline crossorigin="anonymous"></video>
+
+          <!-- Center Big Play Overlay -->
+          <button type="button" class="center-play-btn" id="center-play-btn" aria-label="Play / Pause">
+            <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+
+          <!-- Subtle Transparent Buffering Spinner (No dark backdrop, no flicker!) -->
+          <div class="mini-buffer-ring" id="mini-buffer-ring" aria-hidden="true"></div>
+
+          <!-- Smooth Seek HUD Pill (-10s / +10s) -->
+          <div class="seek-hud" id="seek-hud" aria-hidden="true"></div>
+
+          <!-- Initial Load Overlay (ONLY used when loading a new episode/title) -->
+          <div class="player-loader" id="player-loader">
+            <div class="loader-ring"></div>
+            <span id="loader-text">Resolving direct MovieBox MP4...</span>
+          </div>
+
+          <!-- Error Overlay -->
+          <div class="player-error" id="player-error" hidden>
+            <div class="err-icon">!</div>
+            <div class="err-title" id="err-title">Stream Unavailable</div>
+            <div class="err-msg" id="err-msg"></div>
+            <button class="mb-btn mb-btn-primary" id="btn-retry-stream" type="button">Retry Stream</button>
+          </div>
+
+          <!-- Resume Banner -->
+          <div class="resume-banner" id="resume-banner" hidden>
+            <span id="resume-text">Resume from 00:00?</span>
+            <button class="mini-pill primary" id="btn-resume-yes" type="button">Resume</button>
+            <button class="mini-pill" id="btn-resume-no" type="button">Start Over</button>
+          </div>
+
+          <!-- Custom Glassmorphic Bottom Control Bar -->
+          <div class="custom-controls" id="custom-controls">
+            <!-- Custom Seekbar -->
+            <div class="seek-wrap" id="seek-wrap">
+              <div class="seek-tooltip" id="seek-tooltip">00:00</div>
+              <div class="seek-track">
+                <div class="seek-buffered" id="seek-buffered"></div>
+                <div class="seek-filled" id="seek-filled">
+                  <span class="seek-thumb"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="ctrl-row">
+              <div class="ctrl-left">
+                <button type="button" class="ctrl-btn" id="btn-play-toggle" title="Play / Pause (Space)">
+                  <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-skip-back" title="Back 10s (←)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-skip-fwd" title="Forward 10s (→)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17l5-5-5-5"/><path d="M6 17l5-5-5-5"/></svg>
+                </button>
+
+                <div class="vol-group">
+                  <button type="button" class="ctrl-btn" id="btn-mute" title="Mute (M)">
+                    <svg class="ic-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg class="ic-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  </button>
+                  <div class="vol-slider" id="vol-slider" title="Volume">
+                    <div class="vol-track">
+                      <div class="vol-fill" id="vol-fill"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="time-display">
+                  <span id="time-cur">00:00</span>
+                  <span class="time-sep">/</span>
+                  <span id="time-dur">00:00</span>
+                </div>
+              </div>
+
+              <div class="ctrl-right">
+                <!-- Speed Popover -->
+                <div class="pop-anchor">
+                  <button type="button" class="ctrl-pill" id="btn-speed-menu">1x</button>
+                  <div class="ctrl-popover" id="pop-speed" hidden>
+                    <div class="pop-head">Playback Speed</div>
+                    <div class="pop-list" id="speed-list"></div>
+                  </div>
+                </div>
+
+                <!-- Subtitle Popover (100% Custom) -->
+                <div class="pop-anchor">
+                  <button type="button" class="ctrl-pill" id="btn-sub-menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h2M11 11h6"/></svg>
+                    <span id="sub-pill-label">CC</span>
+                  </button>
+                  <div class="ctrl-popover wide" id="pop-sub" hidden>
+                    <div class="pop-head">
+                      <span>Subtitles</span>
+                      <div class="size-seg" id="sub-size-seg">
+                        <button type="button" class="size-btn" data-size="small">S</button>
+                        <button type="button" class="size-btn active" data-size="medium">M</button>
+                        <button type="button" class="size-btn" data-size="large">L</button>
+                      </div>
+                    </div>
+                    <div class="pop-list scroll-list" id="sub-menu-list"></div>
+                  </div>
+                </div>
+
+                <!-- Quality Popover (100% Custom) -->
+                <div class="pop-anchor">
+                  <button type="button" class="ctrl-pill accent" id="btn-qual-menu">HD</button>
+                  <div class="ctrl-popover" id="pop-qual" hidden>
+                    <div class="pop-head">Video Quality</div>
+                    <div class="pop-list" id="qual-menu-list"></div>
+                  </div>
+                </div>
+
+                <button type="button" class="ctrl-btn" id="btn-pip" title="Picture in Picture">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="ctrl-btn" id="btn-fs" title="Fullscreen (F)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Quality & Subtitle Strip Below Player -->
+        <div class="panel-card control-dock">
+          <div class="control-row">
+            <div class="control-group">
+              <div class="group-label">
+                <span class="dot dot-coral"></span>
+                <span>Stream Quality</span>
+              </div>
+              <div class="pill-strip" id="quality-pills"></div>
+            </div>
+            <div class="control-group">
+              <div class="group-label">
+                <span class="dot dot-amber"></span>
+                <span>Active Subtitle</span>
+              </div>
+              <span class="active-sub-badge" id="active-sub-badge">Off</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TV Series Seasons & Episodes -->
+        <div class="panel-card episodes-panel" id="episodes-panel" hidden>
+          <div class="panel-head">
+            <div class="group-label">
+              <span class="dot dot-violet"></span>
+              <span>Seasons &amp; Episodes</span>
+            </div>
+            <div class="season-pills" id="season-pills"></div>
+          </div>
+          <div class="episodes-grid" id="episodes-grid"></div>
+        </div>
+
+        <!-- Media Overview Card -->
+        <div class="panel-card info-panel" id="info-panel">
+          <div class="info-layout">
+            <img class="info-poster" id="info-poster" alt="Poster">
+            <div class="info-body">
+              <div class="info-tags" id="info-tags"></div>
+              <p class="info-desc" id="info-desc">Loading movie synopsis...</p>
+              <div class="info-cast" id="info-cast"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Direct MP4 & Subtitle Downloader Drawer -->
+      <aside class="download-column" id="download-column">
+        <div class="panel-card dl-card">
+          <div class="panel-head">
+            <div class="group-label">
+              <span class="dot dot-emerald"></span>
+              <span>Direct MP4 Downloads</span>
+            </div>
+            <span class="count-pill" id="mp4-count">0</span>
+          </div>
+          <div class="dl-list" id="mp4-dl-list">
+            <div class="empty-hint">Waiting for streams...</div>
+          </div>
+        </div>
+
+        <div class="panel-card dl-card">
+          <div class="panel-head">
+            <div class="group-label">
+              <span class="dot dot-amber"></span>
+              <span>Subtitle Files (.SRT)</span>
+            </div>
+            <span class="count-pill" id="sub-count">0</span>
+          </div>
+          <div class="dl-list sub-dl-list" id="sub-dl-list">
+            <div class="empty-hint">No subtitles loaded yet.</div>
+          </div>
+        </div>
+
+        <div class="panel-card shortcuts-card">
+          <div class="group-label">
+            <span class="dot dot-coral"></span>
+            <span>Shortcuts</span>
+          </div>
+          <div class="shortcut-grid">
+            <div><kbd>Space</kbd> Play/Pause</div>
+            <div><kbd>F</kbd> Fullscreen</div>
+            <div><kbd>M</kbd> Mute</div>
+            <div><kbd>L</kbd> Lights Out</div>
+            <div><kbd>←/→</kbd> Seek 10s</div>
+            <div><kbd>N / P</kbd> Next/Prev Ep</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="../shared/storage.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

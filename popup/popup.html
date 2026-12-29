@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo - MovieBox Streaming</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="popup-app">
+    <!-- Brand Topbar with Master Extension ON/OFF Toggle -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon48.png" alt="Demo - MovieBox Streaming">
+        <div class="brand-copy">
+          <div class="brand-name">Demo - MovieBox</div>
+          <div class="brand-sub"><span class="live-inline" id="live-pill">Checking...</span></div>
+        </div>
+      </div>
+      <button type="button" class="power-btn on" id="btn-master-power" title="Toggle Extension ON / OFF" aria-pressed="true">
+        <span class="power-dot"></span>
+        <span id="power-label">ON</span>
+      </button>
+    </header>
+
+    <!-- 3-Tab Navigation -->
+    <nav class="tab-nav" id="tab-nav">
+      <button class="tab-btn active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="tab-btn" data-tab="search" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Search</span>
+      </button>
+      <button class="tab-btn" data-tab="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: HOME -->
+    <section class="tab-panel active" id="panel-home">
+      <div class="hero-card">
+        <div class="hero-actions">
+          <button class="launch-btn primary" id="btn-open-mb" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span>Open MovieBox</span>
+          </button>
+          <button class="launch-btn secondary" id="btn-toggle-intercept" type="button">
+            <span class="dot-status" id="intercept-dot"></span>
+            <span id="intercept-label">Direct Click: ON</span>
+          </button>
+        </div>
+
+        <div class="paste-row">
+          <input type="text" id="url-input" class="mb-input" placeholder="Paste MovieBox link or slug...">
+          <button type="button" class="go-btn" id="btn-play-url">Play</button>
+        </div>
+      </div>
+
+      <div class="lib-head">
+        <div class="sub-tabs" id="lib-subtabs">
+          <button class="sub-tab active" data-sub="history" type="button">Continue Watching</button>
+          <button class="sub-tab" data-sub="bookmarks" type="button">Watchlist</button>
+        </div>
+        <button class="clear-lib-btn" id="btn-clear-lib" type="button" title="Clear all items" hidden>Clear All</button>
+      </div>
+      <div class="media-list" id="library-list"></div>
+    </section>
+
+    <!-- TAB 2: LIVE SEARCH -->
+    <section class="tab-panel" id="panel-search">
+      <div class="search-bar">
+        <input type="text" id="search-input" class="mb-input" placeholder="Search MovieBox movies &amp; series...">
+        <button type="button" class="go-btn" id="btn-search">Find</button>
+      </div>
+      <div class="media-list search-list" id="search-results">
+        <div class="empty-box">Type a movie or TV series name to search MovieBox directly.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="settings-card">
+        <div class="setting-block">
+          <div class="setting-label">Launch Mode</div>
+          <div class="seg-2" id="seg-open-mode">
+            <button type="button" class="seg-btn" data-val="studio">Pro Studio Tab</button>
+            <button type="button" class="seg-btn" data-val="modal">Cinema Modal</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-label">Default Quality</div>
+          <div class="seg-4" id="seg-quality">
+            <button type="button" class="seg-btn" data-val="2160p">4K</button>
+            <button type="button" class="seg-btn" data-val="1080p">1080p</button>
+            <button type="button" class="seg-btn" data-val="720p">720p</button>
+            <button type="button" class="seg-btn" data-val="480p">480p</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-label">Auto Subtitle</div>
+          <div class="seg-3" id="seg-sub">
+            <button type="button" class="seg-btn" data-val="km">Khmer</button>
+            <button type="button" class="seg-btn" data-val="en">English</button>
+            <button type="button" class="seg-btn" data-val="off">Off</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Intercept Card Clicks</div>
+            <div class="toggle-sub">Block MovieBox redirects &amp; open Pro Player</div>
+          </div>
+          <button type="button" class="switch" id="sw-intercept" aria-pressed="true"></button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Auto-Next Episode</div>
+            <div class="toggle-sub">Play next episode automatically on finish</div>
+          </div>
+          <button type="button" class="switch" id="sw-autonext" aria-pressed="true"></button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Ad &amp; Popunder Shield</div>
+            <div class="toggle-sub">Block popup &amp; redirect ad networks</div>
+          </div>
+          <button type="button" class="switch" id="sw-adshield" aria-pressed="true"></button>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button type="button" class="ping-btn" id="btn-ping">Ping MovieBox API</button>
+        <span class="ver-tag">v1.0.0</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="popup-toast" id="popup-toast" hidden></div>
+
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

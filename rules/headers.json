@@ -1,0 +1,87 @@
+[
+  {
+    "id": 1001,
+    "priority": 20,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Referer", "operation": "set", "value": "https://movieboxonline.net/" },
+        { "header": "Origin", "operation": "set", "value": "https://movieboxonline.net" },
+        { "header": "X-Forwarded-Host", "operation": "set", "value": "movieboxonline.net" }
+      ],
+      "responseHeaders": [
+        { "header": "Access-Control-Expose-Headers", "operation": "set", "value": "x-user, content-length, content-type" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "*movieboxwatch.com/wefeed-h5api-bff/*host=movieboxonline.net*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 1002,
+    "priority": 2,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Referer", "operation": "set", "value": "https://movieboxwatch.com/" },
+        { "header": "Origin", "operation": "set", "value": "https://movieboxwatch.com" }
+      ],
+      "responseHeaders": [
+        { "header": "Access-Control-Expose-Headers", "operation": "set", "value": "x-user, content-length, content-type" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "movieboxwatch.com/wefeed-h5api-bff/",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 1003,
+    "priority": 2,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Referer", "operation": "set", "value": "https://themoviebox.xyz/" },
+        { "header": "Origin", "operation": "set", "value": "https://themoviebox.xyz" }
+      ],
+      "responseHeaders": [
+        { "header": "Access-Control-Expose-Headers", "operation": "set", "value": "x-user, content-length, content-type" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "themoviebox.xyz/wefeed-h5api-bff/",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 1004,
+    "priority": 2,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Referer", "operation": "set", "value": "https://movieboxwatch.com/" },
+        { "header": "Origin", "operation": "set", "value": "https://movieboxwatch.com" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||hakunaymatata.com^",
+      "resourceTypes": ["media", "xmlhttprequest", "other", "main_frame"]
+    }
+  },
+  {
+    "id": 1005,
+    "priority": 2,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Referer", "operation": "set", "value": "https://movieboxwatch.com/" },
+        { "header": "Origin", "operation": "set", "value": "https://movieboxwatch.com" }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||aoneroom.com^",
+      "resourceTypes": ["media", "image", "xmlhttprequest", "other", "main_frame"]
+    }
+  }
+]

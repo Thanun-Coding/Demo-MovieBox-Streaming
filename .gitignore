@@ -1,0 +1,21 @@
+# Packaged release archives (published via GitHub Releases)
+dist/
+
+# Chrome auto-generated DNR indexed ruleset cache
+_metadata/
+
+# High-res master source icon (keep repo lean)
+icons/icon-master.png
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/
+
+# Local secrets / environment
+.env
+.env.local

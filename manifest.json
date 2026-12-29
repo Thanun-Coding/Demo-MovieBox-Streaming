@@ -1,0 +1,107 @@
+{
+  "manifest_version": 3,
+  "name": "Demo - MovieBox Streaming",
+  "short_name": "Demo MovieBox",
+  "version": "1.0.0",
+  "description": "Watch & download MovieBox movies and TV series in direct 4K/1080p MP4 with multi-language subtitles (Khmer, English & more) and zero redirect hijacks.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "downloads",
+    "cookies",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://movieboxwatch.com/*",
+    "https://*.movieboxwatch.com/*",
+    "https://themoviebox.xyz/*",
+    "https://*.themoviebox.xyz/*",
+    "https://movieboxonline.net/*",
+    "https://*.movieboxonline.net/*",
+    "https://moviebox.ph/*",
+    "https://*.moviebox.ph/*",
+    "https://moviebox.ng/*",
+    "https://moviebox.pro/*",
+    "https://fmoviesunblocked.net/*",
+    "https://*.aoneroom.com/*",
+    "https://*.hakunaymatata.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "mb_header_rules",
+        "enabled": true,
+        "path": "rules/headers.json"
+      },
+      {
+        "id": "mb_adblock_rules",
+        "enabled": true,
+        "path": "rules/adblock.json"
+      }
+    ]
+  },
+  "background": {
+    "service_worker": "background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://movieboxwatch.com/*",
+        "https://*.movieboxwatch.com/*",
+        "https://themoviebox.xyz/*",
+        "https://*.themoviebox.xyz/*",
+        "https://movieboxonline.net/*",
+        "https://*.movieboxonline.net/*",
+        "https://moviebox.ph/*",
+        "https://*.moviebox.ph/*",
+        "https://moviebox.ng/*",
+        "https://moviebox.pro/*",
+        "https://fmoviesunblocked.net/*"
+      ],
+      "css": [
+        "content/overlay.css"
+      ],
+      "js": [
+        "shared/storage.js",
+        "content/moviebox.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "player/player.html",
+        "icons/icon48.png",
+        "icons/icon128.png"
+      ],
+      "matches": [
+        "https://movieboxwatch.com/*",
+        "https://*.movieboxwatch.com/*",
+        "https://themoviebox.xyz/*",
+        "https://*.themoviebox.xyz/*",
+        "https://movieboxonline.net/*",
+        "https://*.movieboxonline.net/*",
+        "https://moviebox.ph/*",
+        "https://*.moviebox.ph/*",
+        "https://moviebox.ng/*",
+        "https://moviebox.pro/*",
+        "https://fmoviesunblocked.net/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Demo - MovieBox Streaming",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
