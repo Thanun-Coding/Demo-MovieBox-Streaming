@@ -66,7 +66,7 @@
     },
     "condition": {
       "urlFilter": "||hakunaymatata.com^",
-      "resourceTypes": ["media", "xmlhttprequest", "other", "main_frame"]
+      "resourceTypes": ["media", "xmlhttprequest", "other", "main_frame", "sub_frame"]
     }
   },
   {
@@ -81,7 +81,7 @@
     },
     "condition": {
       "urlFilter": "||aoneroom.com^",
-      "resourceTypes": ["media", "image", "xmlhttprequest", "other", "main_frame"]
+      "resourceTypes": ["media", "image", "xmlhttprequest", "other", "main_frame", "sub_frame"]
     }
   }
 ]

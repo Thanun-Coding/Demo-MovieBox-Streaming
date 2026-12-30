@@ -261,6 +261,7 @@
       'Content-Type': 'application/json',
       'X-Client-Info': JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Phnom_Penh' }),
       'X-Request-Lang': 'en',
+      'x-fetch-thief1': 'everyday1\u00a0',
       'x-fetc-url': 'h5sec\u00a0',
       'x-fetch-thief': 'everyday\u00a0',
     };
@@ -403,7 +404,7 @@
       for (const useAuth of [false, true]) {
         try {
           const playRes = await apiRequest(
-            `/wefeed-h5api-bff/subject/play?subjectId=${encodeURIComponent(subjectId)}&se=${encodeURIComponent(se)}&ep=${encodeURIComponent(ep)}&detailPath=${encodeURIComponent(detailPath)}`,
+            `/wefeed-h5api-bff/subject/play?subjectId=${encodeURIComponent(subjectId)}&se=${encodeURIComponent(se)}&ep=${encodeURIComponent(ep)}&detailPath=${encodeURIComponent(detailPath)}&streamSignType=0&seep=all`,
             { referer: playRef, useAuth }
           );
           if (playRes?.data?.hasResource === false) hasResource = false;
@@ -420,7 +421,7 @@
       // Fallback: /subject/download
       try {
         const dlRes = await apiRequest(
-          `/wefeed-h5api-bff/subject/download?subjectId=${encodeURIComponent(subjectId)}&se=${encodeURIComponent(se)}&ep=${encodeURIComponent(ep)}&detailPath=${encodeURIComponent(detailPath)}`,
+          `/wefeed-h5api-bff/subject/download?subjectId=${encodeURIComponent(subjectId)}&se=${encodeURIComponent(se)}&ep=${encodeURIComponent(ep)}&detailPath=${encodeURIComponent(detailPath)}&link=download`,
           { referer: playRef, useAuth: false }
         );
         if (dlRes?.data?.hasResource === false) hasResource = false;

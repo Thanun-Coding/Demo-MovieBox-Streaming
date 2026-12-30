@@ -26,6 +26,15 @@
     lightsVeil: document.getElementById('lights-out-veil'),
     btnReload: document.getElementById('btn-reload'),
     btnOpenDl: document.getElementById('btn-open-dl'),
+    btnDockDl: document.getElementById('btn-dock-dl'),
+    dlPickerBackdrop: document.getElementById('dl-picker-backdrop'),
+    dlPickerMedia: document.getElementById('dl-picker-media'),
+    dlPickerQualities: document.getElementById('dl-picker-qualities'),
+    dlPickerSubs: document.getElementById('dl-picker-subs'),
+    btnDlPickerClose: document.getElementById('btn-dl-picker-close'),
+    btnDlPickerEf2: document.getElementById('btn-dl-picker-ef2'),
+    btnDlPickerGo: document.getElementById('btn-dl-picker-go'),
+    dlPickerGoLabel: document.getElementById('dl-picker-go-label'),
     stage: document.getElementById('player-stage'),
     video: document.getElementById('video-player'),
     centerPlayBtn: document.getElementById('center-play-btn'),
@@ -113,6 +122,8 @@
   let failedStreamUrls = new Set();
   let activeSubIndex = -1;
   let lastEnabledSubIndex = 0;
+  let pickedStreamIdx = 0;
+  let pickedSubIdx = -1;
   let parsedCues = []; // [{ start, end, text }] for 100% custom styled + sync-adjustable subtitle rendering
   const DEFAULT_SUB_STYLE = {
     fontFamily: 'default',
@@ -568,8 +579,8 @@
       item.querySelector('[data-dl="1"]').addEventListener('click', async () => {
         const fname = `${buildCleanFileBase()} [${st.label}].mp4`;
         try {
-          await sendBg({ action: 'MB_DOWNLOAD_FILE', url: st.url, filename: fname });
-          showToast(`Downloading ${fname}`);
+          await dispatchExternalDownloads([{ url: st.url, filename: fname }]);
+          showToast(`Sent ${fname} to Download Manager`);
         } catch (err) {
           showToast(`Download failed: ${err.message}`);
         }
@@ -625,9 +636,10 @@
         </div>
       `;
       item.querySelector('button').addEventListener('click', async () => {
-        const fname = `${buildCleanFileBase()}.${sub.lang}.srt`;
+        const qualSuffix = activeStream ? ` [${activeStream.label}]` : '';
+        const fname = `${buildCleanFileBase()}${qualSuffix}.${sub.lang}.srt`;
         try {
-          await sendBg({ action: 'MB_DOWNLOAD_FILE', url: sub.url, filename: fname });
+          await sendBg({ action: 'MB_DOWNLOAD_SUBTITLE', url: sub.url, filename: fname });
           showToast(`Saved ${fname}`);
         } catch (err) {
           showToast(`Subtitle save failed: ${err.message}`);
@@ -1015,13 +1027,205 @@
     showToast(res.saved ? 'Added to Watchlist' : 'Removed from Watchlist');
   });
 
+  function triggerLocalIframes(items) {
+    items.forEach((item, idx) => {
+      setTimeout(() => {
+        const dlFrame = document.createElement('iframe');
+        dlFrame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+        dlFrame.src = item.url;
+        document.body.appendChild(dlFrame);
+        setTimeout(() => { try { dlFrame.remove(); } catch {} }, 15000);
+      }, idx * 750);
+    });
+  }
+
+  async function dispatchExternalDownloads(items) {
+    const cleanItems = (items || []).filter((it) => it && it.url);
+    if (!cleanItems.length) throw new Error('No stream available to download.');
+
+    if (isModal) {
+      for (const it of cleanItems) {
+        await sendBg({ action: 'MB_PREPARE_DOWNLOAD', url: it.url, filename: it.filename });
+      }
+      // Dispatch via parent movieboxwatch.com window so IDM / MDM captures the real Referer!
+      window.parent.postMessage({ type: 'MB_TRIGGER_DOWNLOAD', items: cleanItems }, '*');
+      return { mode: 'modal-host' };
+    }
+
+    const res = await sendBg({
+      action: 'MB_DISPATCH_DOWNLOAD',
+      items: cleanItems,
+      returnTabId,
+    });
+    if (!res?.dispatchedByHost) {
+      triggerLocalIframes(res?.items || cleanItems);
+    }
+    return { mode: res?.dispatchedByHost ? 'host-tab' : 'local-frame' };
+  }
+
+  function updateDlPickerActionLabel() {
+    const st = currentStreams[pickedStreamIdx];
+    const sub = pickedSubIdx >= 0 ? currentSubtitles[pickedSubIdx] : null;
+    if (!st) {
+      els.dlPickerGoLabel.textContent = 'No Stream Ready';
+      els.btnDlPickerGo.disabled = true;
+      return;
+    }
+    els.btnDlPickerGo.disabled = false;
+    const subPart = sub ? ` + ${sub.lang.toUpperCase()} Sub` : '';
+    els.dlPickerGoLabel.textContent = `Download ${st.label}${subPart}`;
+  }
+
+  function renderDlPicker() {
+    const baseName = buildCleanFileBase();
+    els.dlPickerMedia.textContent = baseName;
+
+    els.dlPickerQualities.innerHTML = '';
+    if (!currentStreams.length) {
+      els.dlPickerQualities.innerHTML = '<div class="empty-hint">No streams loaded yet.</div>';
+    } else {
+      currentStreams.forEach((st, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `dl-opt-card${idx === pickedStreamIdx ? ' active' : ''}`;
+        card.innerHTML = `
+          <span class="dl-opt-main">${st.label}</span>
+          <span class="dl-opt-meta">${[st.sizeLabel, st.codec].filter(Boolean).join(' · ') || 'MP4'}</span>
+        `;
+        card.addEventListener('click', () => {
+          pickedStreamIdx = idx;
+          renderDlPicker();
+        });
+        els.dlPickerQualities.appendChild(card);
+      });
+    }
+
+    els.dlPickerSubs.innerHTML = '';
+    const offPill = document.createElement('button');
+    offPill.type = 'button';
+    offPill.className = `dl-sub-pill${pickedSubIdx === -1 ? ' active' : ''}`;
+    offPill.textContent = 'No Subtitle';
+    offPill.addEventListener('click', () => {
+      pickedSubIdx = -1;
+      renderDlPicker();
+    });
+    els.dlPickerSubs.appendChild(offPill);
+
+    currentSubtitles.forEach((sub, idx) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `dl-sub-pill${idx === pickedSubIdx ? ' active' : ''}`;
+      pill.textContent = `${sub.label} (${sub.lang.toUpperCase()})`;
+      pill.addEventListener('click', () => {
+        pickedSubIdx = idx;
+        renderDlPicker();
+      });
+      els.dlPickerSubs.appendChild(pill);
+    });
+
+    updateDlPickerActionLabel();
+  }
+
+  function openDlPicker() {
+    if (!currentStreams.length) {
+      showToast('Waiting for streams to load...');
+      return;
+    }
+    const activeIdx = activeStream ? currentStreams.findIndex((s) => s.url === activeStream.url) : 0;
+    pickedStreamIdx = activeIdx >= 0 ? activeIdx : 0;
+    if (activeSubIndex >= 0 && currentSubtitles[activeSubIndex]) {
+      pickedSubIdx = activeSubIndex;
+    } else if (currentSubtitles.length) {
+      const kmIdx = currentSubtitles.findIndex((s) => s.lang === 'km');
+      const enIdx = currentSubtitles.findIndex((s) => s.lang === 'en');
+      pickedSubIdx = kmIdx !== -1 ? kmIdx : (enIdx !== -1 ? enIdx : 0);
+    } else {
+      pickedSubIdx = -1;
+    }
+    renderDlPicker();
+    els.dlPickerBackdrop.hidden = false;
+  }
+
+  function closeDlPicker() {
+    els.dlPickerBackdrop.hidden = true;
+  }
+
   els.btnLights.addEventListener('click', () => document.body.classList.toggle('lights-out'));
   els.lightsVeil.addEventListener('click', () => document.body.classList.remove('lights-out'));
-  els.btnOpenDl.addEventListener('click', () => {
-    document.getElementById('download-column').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  els.btnOpenDl.addEventListener('click', openDlPicker);
+  if (els.btnDockDl) els.btnDockDl.addEventListener('click', openDlPicker);
+  els.btnDlPickerClose.addEventListener('click', closeDlPicker);
+  els.dlPickerBackdrop.addEventListener('click', (e) => {
+    if (e.target === els.dlPickerBackdrop) closeDlPicker();
+  });
+
+  els.btnDlPickerGo.addEventListener('click', async () => {
+    const st = currentStreams[pickedStreamIdx];
+    if (!st) return;
+    const sub = pickedSubIdx >= 0 ? currentSubtitles[pickedSubIdx] : null;
+    const base = buildCleanFileBase();
+    const mp4Name = `${base} [${st.label}].mp4`;
+    const subName = sub ? `${base} [${st.label}].${sub.lang}.srt` : '';
+    try {
+      // 1. Send MP4 via movieboxwatch.com origin so IDM / MDM intercepts with real Referer
+      await dispatchExternalDownloads([{ url: st.url, filename: mp4Name }]);
+      // 2. Auto-save matching .SRT directly via chrome.downloads (bypasses Brave multi-download block!)
+      let subSaved = false;
+      if (sub && sub.url) {
+        try {
+          await sendBg({ action: 'MB_DOWNLOAD_SUBTITLE', url: sub.url, filename: subName });
+          subSaved = true;
+        } catch (subErr) {
+          showToast(`MP4 sent, but subtitle failed: ${subErr.message}`);
+        }
+      }
+      closeDlPicker();
+      if (subSaved) {
+        showToast(`MP4 sent to IDM/MDM + saved ${subName}`);
+      } else if (!sub) {
+        showToast(`Sent ${mp4Name} to IDM / MDM`);
+      }
+    } catch (err) {
+      showToast(`Download failed: ${err.message}`);
+    }
+  });
+
+  els.btnDlPickerEf2.addEventListener('click', () => {
+    const st = currentStreams[pickedStreamIdx];
+    if (!st) return;
+    const sub = pickedSubIdx >= 0 ? currentSubtitles[pickedSubIdx] : null;
+    const base = buildCleanFileBase();
+    const lines = [
+      '<',
+      st.url,
+      'referer: https://movieboxwatch.com/',
+      '>',
+    ];
+    if (sub && sub.url) {
+      lines.push('<', sub.url, 'referer: https://movieboxwatch.com/', '>');
+    }
+    const blob = new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${base} [${st.label}].ef2`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 8000);
+    closeDlPicker();
+    showToast(`Saved IDM batch file (${st.label}.ef2)`);
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !els.dlPickerBackdrop.hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDlPicker();
+      return;
+    }
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'f' || e.key === 'F') {

@@ -334,6 +334,10 @@
                 <span>Active Subtitle</span>
               </div>
               <span class="active-sub-badge" id="active-sub-badge">Off</span>
+              <button type="button" class="mb-btn mb-btn-primary dock-dl-btn" id="btn-dock-dl" title="Choose Quality & Subtitle for IDM / MDM">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download (IDM / MDM)</span>
+              </button>
             </div>
           </div>
         </div>
@@ -407,6 +411,54 @@
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- 1-Click Quality & Subtitle Download Picker Modal (IDM / MDM Ready) -->
+  <div class="dl-picker-backdrop" id="dl-picker-backdrop" hidden>
+    <div class="dl-picker-modal" role="dialog" aria-modal="true" aria-labelledby="dl-picker-title">
+      <div class="dl-picker-head">
+        <div class="dl-picker-title-wrap">
+          <div class="dl-picker-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div>
+            <h2 id="dl-picker-title">Download with IDM / MDM</h2>
+            <div class="dl-picker-sub" id="dl-picker-media">Select video quality and subtitle</div>
+          </div>
+        </div>
+        <button type="button" class="dl-picker-close" id="btn-dl-picker-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="dl-picker-body">
+        <div class="dl-picker-section">
+          <div class="dl-picker-label">
+            <span class="dot dot-emerald"></span>
+            <span>1. Video Quality (MP4)</span>
+          </div>
+          <div class="dl-picker-grid" id="dl-picker-qualities"></div>
+        </div>
+
+        <div class="dl-picker-section">
+          <div class="dl-picker-label">
+            <span class="dot dot-amber"></span>
+            <span>2. Subtitle (.SRT)</span>
+          </div>
+          <div class="dl-picker-subs" id="dl-picker-subs"></div>
+        </div>
+      </div>
+
+      <div class="dl-picker-foot">
+        <button type="button" class="mb-btn mb-btn-ghost dl-picker-ef2" id="btn-dl-picker-ef2" title="Export IDM Batch File (.ef2) with Referer">
+          <span>IDM .ef2</span>
+        </button>
+        <button type="button" class="mb-btn mb-btn-primary dl-picker-go" id="btn-dl-picker-go">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="dl-picker-go-label">Download Now</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <div class="toast-stack" id="toast-stack"></div>

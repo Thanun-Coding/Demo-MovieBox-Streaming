@@ -176,9 +176,36 @@
     activeModal = backdrop;
   }
 
+  function triggerHostDownloads(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    items.forEach((item, idx) => {
+      const url = String(item?.url || '').trim();
+      if (!/^https:\/\//i.test(url)) return;
+      setTimeout(() => {
+        const frame = document.createElement('iframe');
+        frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+        frame.referrerPolicy = 'origin';
+        frame.src = url;
+        document.body.appendChild(frame);
+        setTimeout(() => { try { frame.remove(); } catch {} }, 15000);
+      }, idx * 750);
+    });
+  }
+
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'MB_CLOSE_MODAL') closeCinemaModal();
+    if (!e.data) return;
+    if (e.data.type === 'MB_CLOSE_MODAL') closeCinemaModal();
+    else if (e.data.type === 'MB_TRIGGER_DOWNLOAD') triggerHostDownloads(e.data.items);
   });
+
+  if (chrome.runtime && chrome.runtime.onMessage) {
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+      if (msg && msg.action === 'MB_HOST_TRIGGER_DOWNLOAD') {
+        triggerHostDownloads(msg.items);
+        sendResponse({ ok: true });
+      }
+    });
+  }
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && activeModal) closeCinemaModal();

@@ -135,6 +135,110 @@ async function handleFetchSubtitle(url) {
   return { srt, vtt: API.srtToVtt(srt) };
 }
 
+let nextDlRuleOffset = 0;
+async function handlePrepareDownload(url, filename) {
+  const parsed = new URL(url);
+  const cleanName = API.sanitizeFilename(filename || 'MovieBox_Video.mp4');
+  // HTTP header value must be pure ASCII; RFC 5987 filename* carries full Unicode safely
+  const asciiName = cleanName.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_') || 'MovieBox_Video.mp4';
+  const encodedUtf8 = encodeURIComponent(cleanName).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  const disposition = `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedUtf8}`;
+
+  if (chrome.declarativeNetRequest && chrome.declarativeNetRequest.updateDynamicRules) {
+    const ruleId = 2010 + (nextDlRuleOffset % 10);
+    nextDlRuleOffset += 1;
+    const urlPrefix = `${parsed.origin}${parsed.pathname}`;
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: [ruleId],
+      addRules: [
+        {
+          id: ruleId,
+          priority: 50,
+          action: {
+            type: 'modifyHeaders',
+            requestHeaders: [
+              { header: 'Referer', operation: 'set', value: `${API.UPSTREAM}/` },
+              { header: 'Origin', operation: 'set', value: API.UPSTREAM },
+            ],
+            responseHeaders: [
+              { header: 'Content-Disposition', operation: 'set', value: disposition },
+            ],
+          },
+          condition: {
+            urlFilter: urlPrefix,
+            resourceTypes: ['sub_frame', 'main_frame'],
+          },
+        },
+      ],
+    });
+  }
+  return { filename: cleanName };
+}
+
+async function handleDispatchDownload(items, returnTabId = 0) {
+  const list = Array.isArray(items) ? items.filter((it) => it && /^https:\/\//i.test(String(it.url || ''))) : [];
+  if (!list.length) throw new Error('No downloadable files selected.');
+
+  const prepared = [];
+  for (const it of list) {
+    const res = await handlePrepareDownload(it.url, it.filename);
+    prepared.push({ url: it.url, filename: res.filename });
+  }
+
+  // Prefer triggering from a real movieboxwatch.com tab so IDM / MDM captures the real https://movieboxwatch.com/ Referer!
+  const candidateTabIds = [];
+  if (Number(returnTabId) > 0) candidateTabIds.push(Number(returnTabId));
+  try {
+    const hostTabs = await chrome.tabs.query({
+      url: [
+        'https://movieboxwatch.com/*',
+        'https://themoviebox.xyz/*',
+        'https://movieboxonline.net/*',
+      ],
+    });
+    for (const t of hostTabs) {
+      if (t.id && !candidateTabIds.includes(t.id)) candidateTabIds.push(t.id);
+    }
+  } catch {}
+
+  for (const tabId of candidateTabIds) {
+    try {
+      const resp = await chrome.tabs.sendMessage(tabId, {
+        action: 'MB_HOST_TRIGGER_DOWNLOAD',
+        items: prepared,
+      });
+      if (resp && resp.ok) {
+        return { ok: true, dispatchedByHost: true, items: prepared };
+      }
+    } catch {}
+  }
+
+  return { ok: true, dispatchedByHost: false, items: prepared };
+}
+
+async function handleDownloadSubtitle(url, filename) {
+  const { srt } = await handleFetchSubtitle(url);
+  const cleanName = API.sanitizeFilename(filename || 'MovieBox_Subtitle.srt');
+  // UTF-8 BOM + data URL guarantees chrome.downloads saves clean .srt without Brave multi-download blocking or CDN 429
+  const dataUrl = `data:text/plain;charset=utf-8,${encodeURIComponent(`\uFEFF${srt}`)}`;
+  return new Promise((resolve, reject) => {
+    chrome.downloads.download(
+      {
+        url: dataUrl,
+        filename: cleanName,
+        conflictAction: 'uniquify',
+        saveAs: false,
+      },
+      (downloadId) => {
+        if (chrome.runtime.lastError) {
+          return reject(new Error(chrome.runtime.lastError.message));
+        }
+        resolve({ downloadId, filename: cleanName });
+      }
+    );
+  });
+}
+
 async function handleDownloadFile(url, filename) {
   const cleanName = API.sanitizeFilename(filename || 'MovieBox_Video.mp4');
   return new Promise((resolve, reject) => {
@@ -192,6 +296,21 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         }
         case 'MB_FETCH_SUBTITLE': {
           const data = await handleFetchSubtitle(msg.url);
+          sendResponse({ ok: true, data });
+          break;
+        }
+        case 'MB_PREPARE_DOWNLOAD': {
+          const data = await handlePrepareDownload(msg.url, msg.filename);
+          sendResponse({ ok: true, data });
+          break;
+        }
+        case 'MB_DISPATCH_DOWNLOAD': {
+          const data = await handleDispatchDownload(msg.items, msg.returnTabId || _sender?.tab?.id || 0);
+          sendResponse({ ok: true, data });
+          break;
+        }
+        case 'MB_DOWNLOAD_SUBTITLE': {
+          const data = await handleDownloadSubtitle(msg.url, msg.filename);
           sendResponse({ ok: true, data });
           break;
         }

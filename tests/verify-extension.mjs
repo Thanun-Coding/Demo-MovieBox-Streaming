@@ -21,6 +21,8 @@ const headerRules = JSON.parse(fs.readFileSync(path.join(ROOT, 'rules/headers.js
 const adblockRules = JSON.parse(fs.readFileSync(path.join(ROOT, 'rules/adblock.json'), 'utf8'));
 assert.ok(Array.isArray(headerRules) && headerRules.length >= 4);
 assert.ok(headerRules[0].action.responseHeaders?.some((h) => h.header === 'Access-Control-Expose-Headers'), 'Expected Access-Control-Expose-Headers rule for x-user');
+const cdnRules = headerRules.filter((r) => /hakunaymatata|aoneroom/.test(r.condition?.urlFilter || ''));
+assert.ok(cdnRules.length >= 2 && cdnRules.every((r) => r.condition.resourceTypes.includes('sub_frame')), 'Expected sub_frame DNR Referer rules for CDN downloads');
 assert.ok(Array.isArray(adblockRules) && adblockRules.length >= 10);
 const playerHtml = fs.readFileSync(path.join(ROOT, 'player/player.html'), 'utf8');
 assert.ok(!/<video[^>]*\bcontrols\b/i.test(playerHtml), 'Must not use default browser <video controls>');
